@@ -1,0 +1,151 @@
+
+// Dark Mode
+const themeBtn = document.getElementById("themeBtn");
+
+themeBtn.addEventListener("click", function() {
+    document.body.classList.toggle("dark");
+
+    themeBtn.textContent =
+        document.body.classList.contains("dark")
+        ? "☀️ Light Mode"
+        : "🌙 Dark Mode";
+});
+
+// Course Search
+document.getElementById("search").addEventListener("input",
+function() {
+    let value = this.value.toLowerCase();
+
+    document.querySelectorAll(".course").forEach(course => {
+        course.style.display =
+            course.innerText.toLowerCase().includes(value)
+            ? "block" : "none";
+    });
+});
+
+// Course Completion
+let completed = [];
+
+function startCourse(name) {
+    if (!completed.includes(name)) {
+        completed.push(name);
+    }
+
+    document.getElementById("courseMessage").innerText =
+        "You selected " + name + "! Happy Learning.";
+
+    document.getElementById("progressText").innerText =
+        "Courses completed: " + completed.length;
+
+    let percentage = (completed.length / 6) * 100;
+
+    document.getElementById("progressFill").style.width =
+        percentage + "%";
+}
+
+// Quiz Questions
+const questions = [
+    {
+        q: "What does HTML stand for?",
+        options: [
+            "Hyper Text Markup Language",
+            "High Text Machine Language",
+            "Hyper Tool Markup Language"
+        ],
+        answer: 0
+    },
+    {
+        q: "Which language is used for styling websites?",
+        options: ["HTML", "CSS", "Python"],
+        answer: 1
+    },
+    {
+        q: "Which language makes websites interactive?",
+        options: ["JavaScript", "HTML", "SQL"],
+        answer: 0
+    },
+    {
+        q: "Which symbol is used for comments in JavaScript?",
+        options: ["<!-- -->", "//", "**"],
+        answer: 1
+    }
+];
+
+let current = 0;
+let points = 0;
+let answered = false;
+
+function loadQuestion() {
+    let q = questions[current];
+
+    document.getElementById("question").innerText = q.q;
+    document.getElementById("quizResult").innerText = "";
+
+    let options = document.getElementById("options");
+    options.innerHTML = "";
+
+    answered = false;
+
+    q.options.forEach((option, index) => {
+        let btn = document.createElement("button");
+        btn.innerText = option;
+
+        btn.onclick = function() {
+            if (answered) return;
+            answered = true;
+
+            if (index === q.answer) {
+                points++;
+                document.getElementById("quizResult").innerText =
+                    "Correct Answer! 🎉";
+            } else {
+                document.getElementById("quizResult").innerText =
+                    "Incorrect! Correct answer: " +
+                    q.options[q.answer];
+            }
+
+            document.getElementById("score").innerText =
+                "Score: " + points + "/" + questions.length;
+        };
+
+        options.appendChild(btn);
+    });
+}
+
+function nextQuestion() {
+    if (!answered) {
+        document.getElementById("quizResult").innerText =
+            "Please select an answer first.";
+        return;
+    }
+
+    current++;
+
+    if (current < questions.length) {
+        loadQuestion();
+    } else {
+        document.getElementById("question").innerText =
+            "Quiz Completed! 🎓";
+
+        document.getElementById("options").innerHTML = "";
+
+        document.getElementById("quizResult").innerText =
+            "Your final score: " + points + "/" + questions.length;
+
+        document.getElementById("score").innerText = "";
+    }
+}
+
+// Run HTML Code
+function runCode() {
+    let code = document.getElementById("code").value;
+
+    document.getElementById("output").srcdoc = code;
+}
+
+// Load First Question
+loadQuestion();
+
+// Load Initial Code Preview
+runCode();
+
